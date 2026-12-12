@@ -1,0 +1,81 @@
+{
+  "protect": {
+    "deny": [
+      [
+        "/decks/[^/]+/images/",
+        "덱 그림은 원본이다. 새 그림은 새 덱 폴더에 둔다."
+      ],
+      [
+        "/data/reference/",
+        "참고 원문이다. 고치지 않는다."
+      ],
+      [
+        "/lab/results/",
+        "실험 결과 기록이다. 고치지 않는다."
+      ],
+      [
+        "/private/(sessions/|consult_analysis/|diary\\.jsonl|profile\\.json)",
+        "사용자의 진짜 기록이다. 시험은 임시 --private 폴더를 쓴다."
+      ]
+    ],
+    "ask": [
+      [
+        "/data/(card_lines|reading_style)\\.json$",
+        "사용자가 직접 고치는 문장 파일이다. 지금 내용을 다시 읽었는지 확인하고 허락을 받는다."
+      ],
+      [
+        "/data/card_meta\\.json$",
+        "카드 구조 문장은 tools/add_meta_reading.py의 표를 고치고 다시 돌린다. 표에 없는 칸만 직접 고친다."
+      ]
+    ]
+  },
+  "loop_ignore": [
+    "preview_reading",
+    "check_reading"
+  ],
+  "checks": [
+    {
+      "match": "\\.py$",
+      "cmd": [
+        [
+          "{python}",
+          "-m",
+          "py_compile",
+          "{file}"
+        ],
+        [
+          "{python}",
+          "tools/validate_data.py"
+        ],
+        [
+          "{python}",
+          "tools/check_reading.py"
+        ]
+      ],
+      "pass_msg": "G1 통과. 바꾼 뒤에는 check.bat으로 G2·G3까지 확인한다."
+    },
+    {
+      "match": "^(data/[^/]+|decks/[^/]+/deck)\\.json$",
+      "cmd": [
+        [
+          "{python}",
+          "tools/validate_data.py"
+        ],
+        [
+          "{python}",
+          "tools/check_reading.py"
+        ]
+      ],
+      "pass_msg": "G1 통과. 바꾼 뒤에는 check.bat으로 G2·G3까지 확인한다."
+    }
+  ],
+  "extra_hooks": {
+    "pre_bash": [
+      ".claude/hooks/run_guard.py",
+      ".claude/hooks/private_guard.py"
+    ],
+    "pre_read": [
+      ".claude/hooks/private_guard.py"
+    ]
+  }
+}

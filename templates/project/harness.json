@@ -1,0 +1,12 @@
+{
+  "source_ext": ["py"],
+  "comment_ext": ["py"],
+  "protect": {
+    "deny": [["/data/raw/", "원본 데이터다. 고치지 않는다."]],
+    "ask": []
+  },
+  "checks": [
+    {"match": "\\.py$", "cmd": ["{python}", "-m", "py_compile", "{file}"], "pass_msg": "G1(문법) 통과."}
+  ],
+  "loop_ignore": []
+}

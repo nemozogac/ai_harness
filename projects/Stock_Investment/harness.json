@@ -1,0 +1,75 @@
+{
+  "source_ext": [
+    "py",
+    "js",
+    "html",
+    "css",
+    "bat"
+  ],
+  "comment_ext": [
+    "py",
+    "js"
+  ],
+  "protect": {
+    "deny": [
+      [
+        "/_backup_[^/]+/",
+        "백업 폴더는 되돌리기용 원본이다. 고치지 않는다. 새 백업은 복사 명령으로 만든다."
+      ],
+      [
+        "/\\.env$",
+        ".env에는 API 키가 있다. 사용자가 직접 고친다."
+      ],
+      [
+        "/data/portfolio\\.json$",
+        "사용자의 보유 내역이다. 지우거나 고치지 않는다."
+      ],
+      [
+        "/data/reports/",
+        "앱이 남긴 보고서 기록이다. 다음 분석에 들어가므로 고치지 않는다."
+      ],
+      [
+        "/data/(backtest_result|har_calibration)\\.json$",
+        "점검 결과 기록이다. 숫자는 점검을 다시 돌려서만 바꾼다."
+      ],
+      [
+        "/data/ai_store\\.db$",
+        "추천과 회고 기록이 든 데이터베이스다. 직접 고치지 않는다."
+      ]
+    ],
+    "ask": [
+      [
+        "/data/watchlist\\.json$",
+        "사용자의 관심종목이다. 앱 화면에서 고치는 것이 기본이다."
+      ],
+      [
+        "/data/prompts\\.json$",
+        "분석 결과를 바꾸는 프롬프트다. 예약어 4개를 남기고, 바꾼 날짜와 이유를 볼트 process에 적는다."
+      ],
+      [
+        "/data/universe\\.json$",
+        "추천 후보 목록이다. 종목 수가 바뀌면 G2의 숫자도 같이 고친다."
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "match": "^(app\\.py|backend/[^/]+\\.py|frontend/[^/]+\\.js|backend/data/prompts\\.json)$",
+      "cmd": [
+        "{python}",
+        ".claude/check.py",
+        "--quick"
+      ],
+      "pass_msg": "G1·G3 통과. 작업 단위가 끝나면 .claude/check.py로 G2까지 확인한다."
+    }
+  ],
+  "extra_hooks": {
+    "pre_bash": [
+      ".claude/hooks/run_guard.py",
+      ".claude/hooks/secret_guard.py"
+    ],
+    "pre_read": [
+      ".claude/hooks/secret_guard.py"
+    ]
+  }
+}

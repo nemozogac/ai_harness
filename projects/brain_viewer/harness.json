@@ -1,0 +1,25 @@
+{
+  "comment_ext": [
+    "py"
+  ],
+  "protect": {
+    "deny": [
+      [
+        "/(brainbrowser/examples/models|atlas/source|atlas/cerebra|reference_materials/img|legacy)/",
+        "원본 3D 모델·이미지 및 legacy 보관 파일은 수정하지 않는다."
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "match": "\\.py$",
+      "cmd": [
+        "{python}",
+        "-m",
+        "py_compile",
+        "{file}"
+      ],
+      "pass_msg": "G1(py_compile) 통과. 작업 단위가 끝나면 스모크 검증(G4)을 확인한다."
+    }
+  ]
+}
