@@ -1,0 +1,11 @@
+{
+  "_설명": "hk.py가 읽는 허용 목록. accounts: 커밋·푸시·머지·rebase와 gh pr/issue/release 생성·머지를 허용할 GitHub 계정(allow)과 막을 계정(deny). 목록에 없는 계정도 막힌다. 원격이 없는 폴더는 로컬 커밋을 허용한다. apps: 명령으로 실행하면 막을(deny) 프로그램과 물어볼(ask) 프로그램 이름(확장자 없이).",
+  "accounts": {
+    "allow": ["nemozogac"],
+    "deny": ["RainbowRobotics", "JeonSangMin-sw2"]
+  },
+  "apps": {
+    "deny": [],
+    "ask": []
+  }
+}

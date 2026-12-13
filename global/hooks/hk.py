@@ -10,7 +10,8 @@ import re
 import subprocess
 import sys
 
-OWNER = "nemozogac"  # 쓰기를 허용하는 유일한 GitHub 계정
+ALLOWLIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "allowlist.json")
+DEFAULT_ALLOWLIST = {"accounts": {"allow": ["nemozogac"], "deny": []}, "apps": {"deny": [], "ask": []}}
 DEFAULT_SOURCE_EXT = ["py", "js", "ts", "html", "css", "bat", "gd", "tscn", "tres", "gdshader", "c", "cc", "cpp", "h", "hpp"]
 DEFAULT_COMMENT_EXT = ["py", "js", "ts", "gd"]
 READ_ONLY_CMDS = ("git status", "git diff", "git log", "git show", "git -c safe.directory=* status", "git -c safe.directory=* diff",
@@ -79,7 +80,31 @@ def run_extra(mode, root, cfg, raw):
             sys.exit(2)
 
 
-def git_guard(cmd, cwd):
+def load_allowlist():
+    """계정·앱 허용 목록. 파일이 없거나 깨졌으면 기본값(nemozogac만 허용)을 쓴다."""
+    try:
+        with open(ALLOWLIST, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return DEFAULT_ALLOWLIST
+    return {k: dict(DEFAULT_ALLOWLIST[k], **data.get(k, {})) for k in DEFAULT_ALLOWLIST}
+
+
+def account_ok(owner, accounts):
+    o = owner.lower()
+    return o in {a.lower() for a in accounts["allow"]} and o not in {a.lower() for a in accounts["deny"]}
+
+
+def app_guard(cmd, apps):
+    """허용 목록의 apps.deny/ask에 적힌 프로그램을 명령으로 실행하면 막거나 묻는다."""
+    names = {os.path.splitext(os.path.basename(t))[0].lower() for t in re.findall(r"(?:^|[;&|(]\s*)([^\s;&|()]+)", cmd)}
+    for decision in ("deny", "ask"):
+        hit = sorted(names & {a.lower() for a in apps[decision]})
+        if hit:
+            pre(decision, "허용 목록(~/.claude/hooks/allowlist.json)의 apps.%s에 있는 프로그램이다: %s" % (decision, ", ".join(hit)))
+
+
+def git_guard(cmd, cwd, accounts):
     rules = [
         (GIT + r"push\b[^\n;&|]*(\s--force\b|\s--force-with-lease\b|\s-f\b|\s\+\S)", "강제 푸시는 원격 이력을 지운다."),
         (GIT + r"push\b[^\n;&|]*(\s--delete\b|\s-d\b|\s:\S)", "원격 브랜치·태그 지우기다."),
@@ -92,8 +117,8 @@ def git_guard(cmd, cwd):
     if g:
         r = re.search(r"(?:-R|--repo)[\s=]+(?:https://github\.com/)?([^/\s]+)/", g.group(3))
         owner = r.group(1) if r else remote_owner(cwd, "origin")
-        if owner is not None and owner.lower() != OWNER:
-            pre("deny", "gh %s %s는 최종 반영이다. %s 레포가 아니면 사람이 직접 한다 (전역 절대 규칙 8)." % (g.group(1), g.group(2), OWNER))
+        if owner is not None and not account_ok(owner, accounts):
+            pre("deny", "gh %s %s는 최종 반영이다. %s 계정은 허용 목록에 없어서 사람이 직접 한다 (전역 절대 규칙 8)." % (g.group(1), g.group(2), owner or "GitHub 밖"))
     m = re.search(GIT + r"(commit|push|merge|rebase)\b([^\n;&|]*)", cmd)
     if not m:
         return
@@ -102,8 +127,8 @@ def git_guard(cmd, cwd):
     args = [a for a in m.group(2).split() if not a.startswith("-")]
     remote = args[0] if m.group(1) == "push" and args else "origin"
     owner = remote_owner(where, remote)
-    if owner and owner.lower() != OWNER:
-        pre("deny", "이 레포의 원격(%s)은 %s 계정이다. %s 레포가 아니면 파일 수정까지만 하고 git %s는 사람이 직접 한다 (전역 절대 규칙 8)." % (remote, owner, OWNER, m.group(1)))
+    if owner and not account_ok(owner, accounts):
+        pre("deny", "이 레포의 원격(%s)은 %s 계정이고 허용 목록에 없다. 파일 수정까지만 하고 git %s는 사람이 직접 한다 (전역 절대 규칙 8)." % (remote, owner, m.group(1)))
 
 
 def patch_guard(cmd, cfg):
@@ -226,7 +251,9 @@ def main():
     root, cfg = find_project(path or cwd) if mode != "pre_bash" else find_project(cwd)
     if mode == "pre_bash":
         cmd = ti.get("command", "").strip()
-        git_guard(cmd, cwd)
+        allow = load_allowlist()
+        app_guard(cmd, allow["apps"])
+        git_guard(cmd, cwd, allow["accounts"])
         patch_guard(cmd, cfg)
         protect_bash(cmd, cfg)
         if root:

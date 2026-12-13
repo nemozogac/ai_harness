@@ -2,8 +2,11 @@
 
 - 길이: 항상 읽히는 글이 한도를 넘으면 경고한다.
 - 중복: 프로젝트 글에 공통 하네스와 같은 줄이 있거나, 공통 hook과 같은 일을 하는 hook이 남아 있으면 알린다.
+- 공통 안의 중복: global의 글끼리 같은(거의 같은) 줄, 같은 제목, CLAUDE.md 굵은 규칙을 되풀이한 제목·줄을 알린다.
+- 출처 표시: `[isaac]` 같은 꼬리표가 다시 생기면 알린다. 이력은 docs/history.md에 둔다.
 문제가 있으면 종료 코드 1.
 """
+import difflib
 import os
 import re
 import sys
@@ -43,6 +46,60 @@ def check_global(problems):
                 problems.append("%s가 %d바이트다. 세부는 참조 파일로 뺀다." % (os.path.relpath(p, REPO), size(p)))
 
 
+TAG = re.compile(r"`\[[a-z][a-z0-9_-]*\]`")
+
+
+def global_md():
+    for root, _, files in os.walk(G):
+        for f in sorted(files):
+            if f.endswith(".md"):
+                yield os.path.join(root, f)
+
+
+def norm_text(t):
+    """비교용: 마크다운 기호·번호·문장부호·공백을 지운다."""
+    t = re.sub(r"^\s*(?:[-*>]|\d+\.)\s*", "", t)
+    return re.sub(r"[\s*`>.,:;()'\"\[\]·/~-]+", "", t)
+
+
+def check_global_dups(problems):
+    units = []  # (파일, 종류, 원문, 정규화)
+    for p in global_md():
+        rel = os.path.relpath(p, G)
+        body = re.sub(r"\A---\n.*?\n---\n", "", open(p, encoding="utf-8").read(), flags=re.S)
+        body = re.sub(r"```.*?```", "", body, flags=re.S)
+        for line in body.splitlines():
+            s = line.strip()
+            if s.startswith("#"):
+                h = norm_text(s.lstrip("#"))
+                if len(h) >= 4:
+                    units.append((rel, "제목", s, h))
+            elif len(s) > 30 and not s.startswith("|"):
+                units.append((rel, "줄", s, norm_text(s)))
+        if rel == "CLAUDE.md":
+            for b in re.findall(r"\*\*(.+?)\*\*", body):
+                units.append((rel, "규칙", b, norm_text(b)))
+    seen = set()
+    for i, (fa, ka, ta, na) in enumerate(units):
+        for fb, kb, tb, nb in units[i + 1:]:
+            if fa == fb or not na or not nb:
+                continue
+            same = na == nb or (len(na) > 20 and len(nb) > 20 and difflib.SequenceMatcher(None, na, nb).ratio() > 0.7)
+            restated = ka == "규칙" and kb in ("제목", "줄") and len(na) >= 8 and na in nb
+            if (same and not (ka == kb == "제목" and len(na) < 6)) or restated:
+                key = (fa, fb, na)
+                if key not in seen:
+                    seen.add(key)
+                    problems.append("공통 안 중복: %s의 \"%s\" ↔ %s의 \"%s\"" % (fa, ta[:40], fb, tb[:40]))
+
+
+def check_tags(paths, problems):
+    for p in paths:
+        for n, line in enumerate(open(p, encoding="utf-8", errors="replace"), 1):
+            if TAG.search(line):
+                problems.append("출처 표시: %s:%d %s (이력은 docs/history.md로)" % (os.path.relpath(p, REPO), n, TAG.search(line).group(0)))
+
+
 def check_project(proj, common, problems):
     name = os.path.basename(os.path.abspath(proj))
     cm = os.path.join(proj, "CLAUDE.md")
@@ -75,6 +132,9 @@ def check_project(proj, common, problems):
 def main(projects):
     problems = []
     check_global(problems)
+    check_global_dups(problems)
+    tmpl = [os.path.join(REPO, "templates", "project", "CLAUDE.md")]
+    check_tags(list(global_md()) + [t for t in tmpl if os.path.exists(t)], problems)
     common = common_lines()
     for p in projects:
         check_project(p, common, problems)
