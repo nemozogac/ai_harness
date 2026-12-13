@@ -9,16 +9,16 @@
 | `global/rules/` | 세부 규칙. `paths:`가 있으면 해당 파일을 다룰 때만 읽힘 | `~/.claude/rules/` |
 | `global/hooks/hk.py` | 공통 hook 엔진: 허용 목록에 없는 계정의 git·gh 최종 반영 차단, 치환 스크립트 확인, 반복 명령 차단, 원본 보호, 수정 뒤 검사(G1), 주석 검사 | `~/.claude/hooks/` |
 | `global/hooks/allowlist.json` | 계정·앱 허용 목록 (hk.py가 읽음) | `~/.claude/hooks/` |
-| `global/skills/` | session-start, ratchet, report-result, new-project, promote | `~/.claude/skills/` |
-| `global/agents/` | log-reader (긴 로그 요약) | `~/.claude/agents/` |
+| `global/skills/` | 절차: session-start, verify, report-result, record, ratchet, new-project, promote. 필요할 때 읽는 규칙: architecture, ui-pyside6, ui-web | `~/.claude/skills/` |
+| `global/agents/` | log-reader, test-runner, benchmark-runner | `~/.claude/agents/` |
 | `global/settings.json` | 공통 권한 + hook 연결 (기존 설정과 합침) | `~/.claude/settings.json` |
 | `templates/project/` | 새 프로젝트용 얇은 CLAUDE.md + harness.json | 새 프로젝트 루트 |
 | `docs/` | 이력 메모 (배포하지 않음) | |
-| `tools/` | `install.py`(배포), `lint.py`(길이·중복 점검) | |
+| `tools/` | `install.py`(배포), `lint.py`(길이·중복 점검), `vault_notes.py`(지식창고 노트 만들기) | |
 
 ## 두 층 원칙
 - **공통**: 모든 프로젝트에 맞는 규칙과 장치. 프로젝트와 부딪히면 프로젝트 쪽을 지운다.
-- **프로젝트**: 그 프로젝트에만 있는 것. 값은 프로젝트 안의 `.claude/harness.json`(이 레포에 사본을 두지 않는다), 글은 짧은 `CLAUDE.md`, 긴 설명은 `docs/`.
+- **프로젝트**: 그 프로젝트에만 있는 것. 값(보호 경로, 검사, 게이트 명령 `gates`, 볼트 위치 `vault`)은 프로젝트 안의 `.claude/harness.json`(이 레포에 사본을 두지 않는다), 글은 짧은 `CLAUDE.md`, 긴 설명은 `docs/`.
 - **같은 규칙은 한 번만**: 절대 규칙은 `global/CLAUDE.md`에 한 줄로, `rules/`에는 세부와 예시만 둔다. `lint.py`가 중복과 출처 표시를 잡는다.
 - hook은 편집하는 파일(또는 명령의 작업 폴더)에서 위로 올라가며 가장 가까운 `.claude/harness.json`을 찾는다. 세션을 상위 폴더에서 열어도 프로젝트 설정이 적용된다.
 
@@ -31,7 +31,7 @@
 ## 사용
 ```
 python tools/install.py --dry-run                  # 바뀔 것 확인
-python tools/install.py --vault "G:\내 드라이브\jsm_knowledge_drive\000_Guide\002_ai_rules"
+python tools/install.py --vault "G:\내 드라이브\jsm_knowledge_drive\2_Projects\000_Guide\002_ai_rules\harness"
 python tools/lint.py E:\side_project\tarot_ai      # 프로젝트 점검
 ```
 규칙을 공통으로 올릴 때는 `promote` 스킬, 새 프로젝트는 `new-project` 스킬을 쓴다.

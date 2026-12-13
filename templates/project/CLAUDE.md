@@ -8,7 +8,7 @@
 
 ## 실행과 검사
 - 실행: `<명령>`
-- 검사: `<명령>` (G1은 수정 뒤 hook이 자동으로 돌린다. `.claude/harness.json`의 `checks`)
+- 검사: 게이트별 명령은 `.claude/harness.json`의 `gates` (G1은 수정 뒤 hook이 `checks`로 자동으로 돌린다)
 
 ## 구조
 - 자세한 구조는 `docs/architecture.md`.

@@ -27,4 +27,5 @@
 
 ## 세부 규칙
 `~/.claude/rules/`에서 자동으로 읽힌다: `coding-principles.md`, `workflow.md`, `verification.md`, `comments.md`(코드 편집 시), `measurement-evidence.md`(테스트·측정 편집 시).
+필요할 때 읽는 스킬: 구조를 짤 때 `architecture`, UI를 만들 때 `ui-pyside6`·`ui-web`, 검증할 때 `verify`. 게이트 명령과 볼트 경로 같은 프로젝트 값은 `.claude/harness.json`에 있다.
 실수를 지적받으면 `ratchet` 스킬, 하네스 항목을 공통으로 올릴 때는 `promote` 스킬을 쓴다.

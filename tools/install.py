@@ -1,7 +1,7 @@
 """공통 하네스를 ~/.claude에 배포하고, 원하면 지식창고에도 사본을 둔다.
 
 python tools/install.py                 # ~/.claude에 배포 (기존 파일은 ~/.claude/backup/<시각>/에 보관)
-python tools/install.py --vault <폴더>  # 지식창고 폴더에도 레포 사본을 덮어쓴다
+python tools/install.py --vault <폴더>  # 지식창고 하네스 노트도 다시 만든다 (tools/vault_notes.py)
 python tools/install.py --dry-run       # 무엇을 바꿀지만 보여 준다
 """
 import argparse
@@ -61,12 +61,10 @@ def install(dry):
 
 
 def to_vault(vault, dry):
-    dst = os.path.join(vault, "ai_harness")
-    print(("[dry] " if dry else "") + "레포 사본 -> " + dst)
-    if dry:
-        return
-    shutil.rmtree(dst, ignore_errors=True)
-    shutil.copytree(REPO, dst, ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc", "state"))
+    """지식창고 하네스 노트를 다시 만든다 (tools/vault_notes.py)."""
+    import subprocess, sys
+    cmd = [sys.executable, os.path.join(REPO, "tools", "vault_notes.py"), vault] + (["--dry-run"] if dry else [])
+    subprocess.run(cmd, check=True)
 
 
 if __name__ == "__main__":

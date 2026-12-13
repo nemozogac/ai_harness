@@ -1,12 +1,50 @@
 {
-  "source_ext": ["py"],
-  "comment_ext": ["py"],
+  "source_ext": [
+    "py"
+  ],
+  "comment_ext": [
+    "py"
+  ],
   "protect": {
-    "deny": [["/data/raw/", "원본 데이터다. 고치지 않는다."]],
+    "deny": [
+      [
+        "/data/raw/",
+        "원본 데이터다. 고치지 않는다."
+      ]
+    ],
     "ask": []
   },
   "checks": [
-    {"match": "\\.py$", "cmd": ["{python}", "-m", "py_compile", "{file}"], "pass_msg": "G1(문법) 통과."}
+    {
+      "match": "\\.py$",
+      "cmd": [
+        "{python}",
+        "-m",
+        "py_compile",
+        "{file}"
+      ],
+      "pass_msg": "G1(문법) 통과."
+    }
   ],
-  "loop_ignore": []
+  "loop_ignore": [],
+  "gates": [
+    {
+      "id": "G2",
+      "name": "자동 테스트",
+      "cmd": "python -m pytest -q",
+      "pass": "실패 0",
+      "when": "작업 단위가 끝나면 묻지 않고"
+    },
+    {
+      "id": "G5",
+      "name": "실사용",
+      "cmd": "<실행 명령>",
+      "pass": "<합격 기준>",
+      "when": "사용자 허락 뒤"
+    }
+  ],
+  "vault": {
+    "project": "2_Projects/<분류>/<번호_이름>",
+    "archive": "4_Archive/A_100_Project_changelog/<a_번호_이름>"
+  }
 }

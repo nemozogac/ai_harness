@@ -86,7 +86,7 @@ def check_global_dups(problems):
                 continue
             same = na == nb or (len(na) > 20 and len(nb) > 20 and difflib.SequenceMatcher(None, na, nb).ratio() > 0.7)
             restated = ka == "규칙" and kb in ("제목", "줄") and len(na) >= 8 and na in nb
-            if (same and not (ka == kb == "제목" and len(na) < 6)) or restated:
+            if (same and not (ka == kb == "제목" and len(na) < 8)) or restated:
                 key = (fa, fb, na)
                 if key not in seen:
                     seen.add(key)
