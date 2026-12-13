@@ -1,0 +1,25 @@
+{
+  "repo": "https://github.com/nemozogac/ai_harness",
+  "external_skills": {
+    "diagram-design": {
+      "source": "https://github.com/cathrynlavery/diagram-design",
+      "folder": "skills/diagram-design",
+      "commit": "65ed6104138fe07f21a5dd044241b81fa58d91a3",
+      "sha": "8ca5ef4f17a6561f"
+    }
+  },
+  "replaced_skills": {
+    "archify": "diagram-design"
+  },
+  "catalog": [
+    {"purpose": "작업 시작 점검, 결과 보고", "skills": ["session-start", "report-result"], "from": "common"},
+    {"purpose": "실수 재발 방지, 공통 규칙으로 올리기", "skills": ["ratchet", "promote"], "from": "common"},
+    {"purpose": "새 프로젝트에 하네스 붙이기", "skills": ["new-project"], "from": "common"},
+    {"purpose": "게이트별 검증 실행, 볼트에 작업 기록", "skills": ["verify", "record"], "from": "common"},
+    {"purpose": "폴더 구조, 모듈 나누기", "skills": ["architecture"], "from": "common"},
+    {"purpose": "화면 만들기 (데스크톱 PySide6, 웹)", "skills": ["ui-pyside6", "ui-web"], "from": "common"},
+    {"purpose": "구조도, 흐름도, 도식", "skills": ["diagram-design"], "from": "external"},
+    {"purpose": "워드, PPT, 엑셀, PDF", "skills": ["docx", "pptx", "xlsx", "pdf"], "from": "account"},
+    {"purpose": "깊은 자료 조사, 스킬 만들기", "skills": ["deep-research", "skill-creator"], "from": "account"}
+  ]
+}

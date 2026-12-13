@@ -9,12 +9,14 @@
 | `global/rules/` | 세부 규칙. `paths:`가 있으면 해당 파일을 다룰 때만 읽힘 | `~/.claude/rules/` |
 | `global/hooks/hk.py` | 공통 hook 엔진: 허용 목록에 없는 계정의 git·gh 최종 반영 차단, 치환 스크립트 확인, 반복 명령 차단, 원본 보호, 수정 뒤 검사(G1), 주석 검사 | `~/.claude/hooks/` |
 | `global/hooks/allowlist.json` | 계정·앱 허용 목록 (hk.py가 읽음) | `~/.claude/hooks/` |
+| `global/hooks/preflight.py` | PC 사전점검. 세션 시작 때 이 PC가 기준과 다르면 알린다 (설치는 하지 않음) | `~/.claude/hooks/` |
+| `global/hooks/environment.json` | 목적별 스킬 목록, 외부 스킬의 레포 주소와 고정 커밋 | `~/.claude/hooks/` |
 | `global/skills/` | 절차: session-start, verify, report-result, record, ratchet, new-project, promote. 필요할 때 읽는 규칙: architecture, ui-pyside6, ui-web | `~/.claude/skills/` |
 | `global/agents/` | log-reader, test-runner, benchmark-runner | `~/.claude/agents/` |
 | `global/settings.json` | 공통 권한 + hook 연결 (기존 설정과 합침) | `~/.claude/settings.json` |
 | `templates/project/` | 새 프로젝트용 얇은 CLAUDE.md + harness.json | 새 프로젝트 루트 |
 | `docs/` | 이력 메모 (배포하지 않음) | |
-| `tools/` | `install.py`(배포), `lint.py`(길이·중복 점검), `vault_notes.py`(지식창고 노트 만들기) | |
+| `tools/` | `install.py`(배포), `lint.py`(길이·중복 점검), `vault_notes.py`(지식창고 노트 만들기), `test_preflight.py`(사전점검 테스트) | |
 
 ## 두 층 원칙
 - **공통**: 모든 프로젝트에 맞는 규칙과 장치. 프로젝트와 부딪히면 프로젝트 쪽을 지운다.
@@ -34,4 +36,15 @@ python tools/install.py --dry-run                  # 바뀔 것 확인
 python tools/install.py --vault "G:\내 드라이브\jsm_knowledge_drive\2_Projects\000_Guide\002_ai_rules\harness"
 python tools/lint.py E:\side_project\tarot_ai      # 프로젝트 점검
 ```
+
+## PC마다 같은 환경 맞추기
+```
+git clone https://github.com/nemozogac/ai_harness   # 새 PC에서 처음 한 번
+python tools/install.py                            # 공통 하네스 배포. 업데이트도 git pull 뒤 같은 명령
+python ~/.claude/hooks/preflight.py                # 다른 것, 외부 스킬 설치 명령, 목적별 스킬 목록
+```
+- 설치한 뒤로는 세션을 시작할 때마다 저절로 점검하고, 다를 때만 알린다.
+- 외부 스킬을 더하거나 버전을 올릴 때는 `environment.json`의 `commit`과 `sha`를 같이 고친다. `sha`는 `preflight.folder_digest(스킬 폴더)` 값이다.
+- 플러그인과 커넥터는 Claude 계정 설정이라 점검하지 않는다.
+
 규칙을 공통으로 올릴 때는 `promote` 스킬, 새 프로젝트는 `new-project` 스킬을 쓴다.
