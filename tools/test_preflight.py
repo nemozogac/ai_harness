@@ -124,6 +124,24 @@ class Preflight(unittest.TestCase):
         self.run_py(os.path.join(REPO, "tools", "install.py"))
         self.assertEqual(len(self.load("settings.json")["hooks"]["SessionStart"]), 1)
 
+    def test_hooks_use_platform_python(self):
+        want = "python " if os.name == "nt" else "python3 "
+        groups = [g for event in self.load("settings.json")["hooks"].values() for g in event]
+        commands = [h["command"] for g in groups for h in g["hooks"]]
+        self.assertTrue(commands)
+        self.assertEqual([c for c in commands if not c.startswith(want)], [])
+
+    def test_g1_uses_project_venv(self):
+        proj = os.path.join(self.home, "proj")
+        self.run_py("-m", "venv", "--without-pip", os.path.join(proj, ".venv"))
+        code = "import os, sys; sys.exit(os.path.basename(os.path.dirname(sys.prefix)) != 'proj')"
+        os.makedirs(os.path.join(proj, ".claude"))
+        with open(os.path.join(proj, ".claude", "harness.json"), "w", encoding="utf-8") as f:
+            json.dump({"checks": [{"match": r"\.py$", "cmd": ["{python}", "-c", code]}]}, f)
+        data = {"cwd": proj, "tool_input": {"file_path": os.path.join(proj, "a.py"), "content": "x = 1\n"}}
+        r = subprocess.run([sys.executable, self.path("hooks/hk.py"), "post_edit"], input=json.dumps(data).encode("utf-8"), capture_output=True, env=self.env)
+        self.assertIn("G1 통과", r.stdout.decode("utf-8"))
+
     def test_catalog_covers_common_skills(self):
         with open(os.path.join(REPO, "global", "hooks", "environment.json"), encoding="utf-8") as f:
             listed = {s for c in json.load(f)["catalog"] if c["from"] == "common" for s in c["skills"]}

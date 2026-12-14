@@ -14,6 +14,7 @@ ALLOWLIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "allowlist.
 DEFAULT_ALLOWLIST = {"accounts": {"allow": ["nemozogac"], "deny": []}, "apps": {"deny": [], "ask": []}}
 DEFAULT_SOURCE_EXT = ["py", "js", "ts", "html", "css", "bat", "gd", "tscn", "tres", "gdshader", "c", "cc", "cpp", "h", "hpp"]
 DEFAULT_COMMENT_EXT = ["py", "js", "ts", "gd"]
+VENV_PYTHON = ("Scripts", "python.exe") if os.name == "nt" else ("bin", "python")
 READ_ONLY_CMDS = ("git status", "git diff", "git log", "git show", "git -c safe.directory=* status", "git -c safe.directory=* diff",
                   "git -c safe.directory=* log", "ls", "pwd", "cat ", "echo ", "type ", "dir", "Get-ChildItem", "Get-Content", "Get-Process")
 GIT = r"\bgit\s+(?:(?:-[Cc]\s+\S+|--\S+)\s+)*"  # git -C dir, git -c k=v 처럼 앞에 낀 옵션
@@ -175,7 +176,7 @@ def run_checks(path, root, cfg):
     for chk in cfg.get("checks", []):
         if not re.search(chk["match"], rel, re.I):
             continue
-        venv = next((v for v in (os.path.join(root, d, "Scripts", "python.exe") for d in ("venv", ".venv")) if os.path.exists(v)), sys.executable)
+        venv = next((v for v in (os.path.join(root, d, *VENV_PYTHON) for d in ("venv", ".venv")) if os.path.exists(v)), sys.executable)
         steps = chk["cmd"] if isinstance(chk["cmd"][0], list) else [chk["cmd"]]
         text, code = "", 0
         for step in steps:

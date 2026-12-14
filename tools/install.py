@@ -16,10 +16,18 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GLOBAL = os.path.join(REPO, "global")
 HOME = os.path.join(os.path.expanduser("~"), ".claude")
 sys.path.insert(0, os.path.join(GLOBAL, "hooks"))
-from preflight import RECORD, digest  # noqa: E402
+from preflight import PY, RECORD, digest  # noqa: E402
 
 OUR_HOOKS = ("hk.py", "preflight.py")
 ITEMS = ["CLAUDE.md", "rules", "hooks", "skills", "agents"]  # settings.json은 합쳐서 쓴다
+
+
+def for_platform(settings):
+    """공통 hook 명령의 python을 이 PC의 운영체제에 맞는 이름으로 바꾼다."""
+    for groups in settings["hooks"].values():
+        for h in (h for g in groups for h in g["hooks"]):
+            h["command"] = PY + h["command"].removeprefix("python")
+    return settings
 
 
 def merge_settings(old, new):
@@ -75,7 +83,7 @@ def install(dry):
             shutil.copy2(src, dst)
     path = os.path.join(HOME, "settings.json")
     old = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
-    common = json.load(open(os.path.join(GLOBAL, "settings.json"), encoding="utf-8"))
+    common = for_platform(json.load(open(os.path.join(GLOBAL, "settings.json"), encoding="utf-8")))
     merged = merge_settings(old, common)
     print(("[dry] " if dry else "") + "settings.json 합치기: hook %d개 그룹" % sum(len(v) for v in merged["hooks"].values()))
     if not dry:

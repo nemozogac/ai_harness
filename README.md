@@ -31,9 +31,11 @@
 - 원격이 없는 폴더: 로컬 커밋 허용 (밖으로 나가는 것이 없음).
 
 ## 사용
+명령은 윈도우 기준이다. 리눅스에서는 `python`을 `python3`로 바꿔 쓴다.
 ```
 python tools/install.py --dry-run                  # 바뀔 것 확인
 python tools/install.py --vault "G:\내 드라이브\jsm_knowledge_drive\2_Projects\000_Guide\002_ai_rules\harness"
+python3 tools/install.py --vault ~/GoogleDrive/jsm_knowledge_drive/2_Projects/000_Guide/002_ai_rules/harness   # 리눅스
 python tools/lint.py E:\side_project\tarot_ai      # 프로젝트 점검
 ```
 

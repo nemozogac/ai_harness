@@ -13,6 +13,7 @@ import os
 import subprocess
 import sys
 
+PY = "python" if os.name == "nt" else "python3"  # 리눅스에는 python 명령이 없을 수 있다
 HOME = os.path.join(os.path.expanduser("~"), ".claude")
 RECORD = os.path.join(HOME, "state", "harness_installed.json")
 REMOTE_CACHE = os.path.join(HOME, "state", "harness_remote.json")
@@ -140,7 +141,7 @@ def run_hook():
         return
     text = "PC 사전점검: 기준과 다른 것 %d건, 확인 못 한 것 %d건\n" % (len(diffs), len(unknown)) + "\n".join("- " + d for d in diffs + unknown)
     guide = text + ("\n첫 답에서 사용자에게 위 내용을 짧게 알린다. 설치·배포는 사용자가 직접 한다. "
-                    "설치 명령은 `python ~/.claude/hooks/preflight.py`로 본다.")
+                    "설치 명령은 `%s ~/.claude/hooks/preflight.py`로 본다." % PY)
     print(json.dumps({"systemMessage": text, "hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": guide}}, ensure_ascii=False))
 
 
