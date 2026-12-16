@@ -5,7 +5,7 @@ disable-model-invocation: true
 ---
 # 볼트 기록 정리
 > **AI는 볼트 문서를 스스로 갱신하지 않는다.** 사용자가 요청할 때만 이 절차대로 기록한다.
-> 볼트 위치는 가장 가까운 `.claude/harness.json`의 `vault`에 있다: `root`(없으면 윈도우는 `G:\내 드라이브\jsm_knowledge_drive\`, 리눅스는 `~/GoogleDrive/jsm_knowledge_drive/`), `project`(report·detail·harness가 있는 폴더), `archive`(process·cps가 있는 폴더), `collect`(이 프로젝트에서 더 모을 곳). 볼트 루트의 `CLAUDE.md` 규칙을 먼저 따른다 (아카이브는 추가만, 속성은 정해진 것만).
+> 볼트 위치는 가장 가까운 `.claude/harness.json`의 `vault`에 있다: `root`(없으면 환경변수 `VAULT_ROOT`, 그것도 없으면 윈도우는 `G:\내 드라이브\jsm_knowledge_drive\`, 리눅스는 `~/GoogleDrive/jsm_knowledge_drive/`), `project`(report·detail·harness가 있는 폴더), `archive`(process·cps가 있는 폴더), `collect`(이 프로젝트에서 더 모을 곳). 볼트 루트의 `CLAUDE.md` 규칙을 먼저 따른다 (아카이브는 추가만, 속성은 정해진 것만).
 > 작업 중 상태는 저장소의 `docs/progress.md`에 갱신한다. 세션이 끊겨도 이 파일로 이어서 작업하고, 볼트 정리 때 근거로 쓴다.
 
 ## 절차

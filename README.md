@@ -15,6 +15,7 @@
 | `global/agents/` | log-reader, test-runner, benchmark-runner | `~/.claude/agents/` |
 | `global/settings.json` | 공통 권한 + hook 연결 (기존 설정과 합침) | `~/.claude/settings.json` |
 | `templates/project/` | 새 프로젝트용 얇은 CLAUDE.md + harness.json | 새 프로젝트 루트 |
+| `vault/` | 지식창고 키트: 새 볼트 뼈대, 새 프로젝트, 보고서 PDF, 회사 볼트 → 개인 볼트 가져오기 ([vault/README.md](vault/README.md)) | 새 볼트 폴더 (`new_vault.py`) |
 | `docs/` | 이력 메모 (배포하지 않음) | |
 | `tools/` | `install.py`(배포), `lint.py`(길이·중복 점검), `vault_notes.py`(지식창고 노트 만들기), `test_preflight.py`(사전점검 테스트) | |
 
@@ -27,6 +28,7 @@
 ## 레포 규칙 (hk.py가 강제, `global/hooks/allowlist.json`)
 - `accounts.allow`에 있는 계정(기본 `nemozogac`)의 레포: 커밋·푸시 허용. 강제 푸시·태그 지우기는 막음.
 - 그 밖의 레포와 `accounts.deny`의 계정: 파일 수정까지. `git commit/push/merge/rebase`, `gh pr|issue|release create/merge/...`는 막음.
+- 이 PC에만 다른 값은 `~/.claude/hooks/allowlist.local.json`에 쓴다 (install.py가 덮어쓰지 않는다). 회사 PC는 `{"accounts": {"allow": []}}`로 개인 레포 푸시도 막는다.
 - `apps.deny` / `apps.ask`: 명령으로 실행하면 막거나 물어볼 프로그램 이름. 기본은 비어 있다.
 - 원격이 없는 폴더: 로컬 커밋 허용 (밖으로 나가는 것이 없음).
 

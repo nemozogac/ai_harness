@@ -82,13 +82,23 @@ def run_extra(mode, root, cfg, raw):
 
 
 def load_allowlist():
-    """계정·앱 허용 목록. 파일이 없거나 깨졌으면 기본값(nemozogac만 허용)을 쓴다."""
+    """계정·앱 허용 목록. 파일이 없거나 깨졌으면 기본값(nemozogac만 허용)을 쓴다.
+    이 PC에만 둘 값은 allowlist.local.json에 쓴다 (install.py가 덮어쓰지 않는다. 예: 회사 PC에서 accounts.allow를 비움)."""
     try:
         with open(ALLOWLIST, encoding="utf-8") as f:
             data = json.load(f)
     except (OSError, ValueError):
-        return DEFAULT_ALLOWLIST
-    return {k: dict(DEFAULT_ALLOWLIST[k], **data.get(k, {})) for k in DEFAULT_ALLOWLIST}
+        data = {}
+    out = {k: dict(DEFAULT_ALLOWLIST[k], **data.get(k, {})) for k in DEFAULT_ALLOWLIST}
+    local = ALLOWLIST.replace(".json", ".local.json")
+    if os.path.exists(local):
+        try:
+            with open(local, encoding="utf-8") as f:
+                extra = json.load(f)
+        except ValueError:
+            pre("deny", "allowlist.local.json이 깨졌다. 고치기 전에는 막는다.")
+        out = {k: dict(out[k], **extra.get(k, {})) for k in out}
+    return out
 
 
 def account_ok(owner, accounts):
